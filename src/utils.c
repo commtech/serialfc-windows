@@ -2083,18 +2083,11 @@ NTSTATUS FastcomSetSampleRatePCIe(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned val
 
 NTSTATUS FastcomSetSampleRateFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned value)
 {
-    UCHAR orig_lcr;
-
     if (value < 4 || value > 16)
         return STATUS_INVALID_PARAMETER;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, TCR_OFFSET); /* To allow access to TCR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, (UCHAR)value); /* Actually writing to TCR through ICR */
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 
     return STATUS_SUCCESS;
 }
@@ -2159,20 +2152,14 @@ NTSTATUS FastcomSetTxTriggerPCIe(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned valu
 
 NTSTATUS FastcomSetTxTriggerFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned value)
 {
-    UCHAR orig_lcr;
 
     if (value > 127)
         return STATUS_INVALID_PARAMETER;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, TTL_OFFSET); /* To allow access to TTL */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, (UCHAR)value); /* Set the trigger level to TTL through ICR */
 
     /* TODO: When 950 trigger levels are fixed, use the TTLH value also */
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 
     return STATUS_SUCCESS;
 }
@@ -2211,12 +2198,8 @@ NTSTATUS FastcomSetTxTrigger(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned value)
 
 void FastcomGetTxTriggerFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *value)
 {
-    UCHAR orig_lcr;
     UCHAR ttl;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR | 0x40); /* Enable ICR read enable */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, TTL_OFFSET); /* To allow access to TTL */
@@ -2227,7 +2210,6 @@ void FastcomGetTxTriggerFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *value)
 
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR); /* Restore original ACR value */
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 }
 
 NTSTATUS FastcomGetTxTrigger(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *value)
@@ -2271,32 +2253,21 @@ NTSTATUS FastcomSetRxTriggerPCIe(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned valu
 
 NTSTATUS FastcomSetRxTriggerFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned value)
 {
-    UCHAR orig_lcr;
-
     if (value > 127)
         return STATUS_INVALID_PARAMETER;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, RTL_OFFSET); /* To allow access to RTL */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, (UCHAR)value); /* Set the trigger level to RTL through ICR */
 
     /* TODO: When 950 trigger levels are fixed, use the RTLH value also */
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 
     return STATUS_SUCCESS;
 }
 
 void FastcomGetRxTriggerFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *value)
 {
-    UCHAR orig_lcr;
     UCHAR rtl;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR | 0x40); /* Enable ICR read enable */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, RTL_OFFSET); /* To allow access to RTL */
@@ -2307,7 +2278,6 @@ void FastcomGetRxTriggerFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *value)
 
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR); /* Restore original ACR value */
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 }
 
 NTSTATUS FastcomSetRxTrigger(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned value)
@@ -2393,17 +2363,11 @@ NTSTATUS FastcomGetTxFifoSpace(SERIAL_DEVICE_EXTENSION *pDevExt, ULONG *value)
 
 void FastcomGetTxFifoFillFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, UCHAR *value)
 {
-    UCHAR orig_lcr;
-    
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR | 0x80); /* Enable TFL read enable */
     *value = pDevExt->SerialReadUChar(pDevExt->Controller + 0x4);
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR); /* Restore original ACR value */
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 }
 
 void FastcomSetRS485PCI(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN enable)
@@ -2455,14 +2419,11 @@ void FastcomSetRS485PCIe(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN enable)
 
 void FastcomSetRS485FSCC(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN enable)
 {
-    UCHAR orig_lcr;
     UINT32 current_fcr, new_fcr;
     UINT32 bit_mask;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
     current_fcr = READ_PORT_ULONG(ULongToPtr(pDevExt->Bar2));
 
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
 
     switch (pDevExt->Channel) {
@@ -2486,8 +2447,6 @@ void FastcomSetRS485FSCC(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN enable)
 
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR);
     WRITE_PORT_ULONG(ULongToPtr(pDevExt->Bar2), new_fcr);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 }
 
 void FastcomSetRS485(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN enable)
@@ -2576,16 +2535,11 @@ void FastcomDisableRS485(SERIAL_DEVICE_EXTENSION *pDevExt)
 
 NTSTATUS FastcomSetIsochronousFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, int mode)
 {
-    UCHAR orig_lcr;
     UCHAR new_cks = 0;
     UCHAR new_mdm = 0;
 
     if (mode > 10 || mode < -1)
         return STATUS_INVALID_PARAMETER;
-
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
 
     switch (mode) {
     /* Enable receive using external DSR# */
@@ -2639,19 +2593,13 @@ NTSTATUS FastcomSetIsochronousFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, int mode)
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, CKS_OFFSET); /* To allow access to CKS */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, new_cks); /* Set clock mode to CKS through ICR */
 
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
-
     return STATUS_SUCCESS;
 }
 
 void FastcomGetIsochronousFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, int *mode)
 {
-    UCHAR orig_lcr;
     UCHAR cks;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR | 0x40); /* Enable ICR read enable */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, CKS_OFFSET); /* To allow access to CLK */
@@ -2710,7 +2658,6 @@ void FastcomGetIsochronousFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, int *mode)
 
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR); /* Restore original ACR value */
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 }
 
 NTSTATUS FastcomSetIsochronous(SERIAL_DEVICE_EXTENSION *pDevExt, int mode)
@@ -3148,13 +3095,8 @@ NTSTATUS PCIeSetBaudRate(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned value)
 
 NTSTATUS FastcomSetExternalTransmitFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned num_frames)
 {
-    UCHAR orig_lcr;
-
     if (num_frames > 8191)
         return STATUS_INVALID_PARAMETER;
-
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
 
     if (num_frames != 0) {
         pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, EXTH_OFFSET); /* To allow access to EXTH */
@@ -3171,19 +3113,13 @@ NTSTATUS FastcomSetExternalTransmitFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsign
         pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, 0x00); /* Actually writing to EXT through ICR */
     }
 
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
-
     return STATUS_SUCCESS;
 }
 
 void FastcomGetExternalTransmitFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *num_frames)
 {
-    UCHAR orig_lcr;
     UCHAR ext, exth;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR | 0x40); /* Enable ICR read enable */
 
@@ -3197,7 +3133,6 @@ void FastcomGetExternalTransmitFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *
 
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR); /* Restore original ACR value */
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 }
 
 NTSTATUS FastcomGetExternalTransmit(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *num_frames)
@@ -3247,7 +3182,6 @@ NTSTATUS FastcomDisableExternalTransmit(SERIAL_DEVICE_EXTENSION *pDevExt)
 
 NTSTATUS FastcomSetFrameLengthFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned num_chars)
 {
-    UCHAR orig_lcr;
     UCHAR frev;
 
     if (num_chars == 0 || num_chars > 256)
@@ -3258,31 +3192,23 @@ NTSTATUS FastcomSetFrameLengthFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned nu
     if (frev < 0x20)
         return STATUS_NOT_SUPPORTED;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
-
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, FLR_OFFSET); /* To allow access to FLR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, (UCHAR)num_chars - 1); /* Actually writing to EXTH through ICR */
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 
     return STATUS_SUCCESS;
 }
 
 NTSTATUS FastcomGetFrameLengthFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *num_chars)
 {
-    UCHAR orig_lcr;
     UCHAR flr;
     UCHAR frev;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
 
     frev = FsccGetFrev(pDevExt);
 
     if (frev < 0x20)
         return STATUS_NOT_SUPPORTED;
 
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR | 0x40); /* Enable ICR read enable */
 
@@ -3293,7 +3219,6 @@ NTSTATUS FastcomGetFrameLengthFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *n
 
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR); /* Restore original ACR value */
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 
     return STATUS_SUCCESS;
 }
@@ -3339,12 +3264,8 @@ NTSTATUS FastcomGetFrameLength(SERIAL_DEVICE_EXTENSION *pDevExt, unsigned *num_c
 
 void FastcomSet9BitFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN enable)
 {
-    UCHAR orig_lcr;
     UCHAR new_nmr;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, NMR_OFFSET); /* To allow access to NMR */
 
     if (enable)
@@ -3354,7 +3275,7 @@ void FastcomSet9BitFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN enable)
 
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, new_nmr);
 
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
+
 }
 
 NTSTATUS FastcomSet9Bit(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN enable)
@@ -3384,12 +3305,8 @@ NTSTATUS FastcomSet9Bit(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN enable)
 
 void FastcomGet9BitFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN *enabled)
 {
-    UCHAR orig_lcr;
     UCHAR nmr;
 
-    orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
-
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0); /* Ensure last LCR value is not 0xbf */
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR | 0x40); /* Enable ICR read enable */
 
@@ -3400,7 +3317,7 @@ void FastcomGet9BitFSCC(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN *enabled)
 
     pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
     pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR); /* Restore original ACR value */
-    WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
+
 }
 
 NTSTATUS FastcomGet9Bit(SERIAL_DEVICE_EXTENSION *pDevExt, BOOLEAN *enabled)
@@ -3560,20 +3477,23 @@ void FastcomInitTriggers(SERIAL_DEVICE_EXTENSION *pDevExt)
         }
         break;
 
-    case CARD_TYPE_FSCC:
-        pDevExt->SerialWriteUChar(pDevExt->Controller + FCR_OFFSET, 0x01); /* Enable FIFO (combined with enhanced enables 950 mode) */
+    case CARD_TYPE_FSCC: {
+            unsigned char orig_lcr;
 
-        pDevExt->SerialWriteUChar(pDevExt->Controller + LCR_OFFSET, 0xbf); /* Set to 0xbf to access 650 registers */
-        pDevExt->SerialWriteUChar(pDevExt->Controller + EFR_OFFSET, 0x10); /* Enable enhanced mode */
+            pDevExt->SerialWriteUChar(pDevExt->Controller + FCR_OFFSET, 0x01); /* Enable FIFO (combined with enhanced enables 950 mode) */
+            orig_lcr = READ_LINE_CONTROL(pDevExt, pDevExt->Controller);
+            WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, 0xBF);
+            pDevExt->SerialWriteUChar(pDevExt->Controller + EFR_OFFSET, 0x10); /* Enable enhanced mode */
+            WRITE_LINE_CONTROL(pDevExt, pDevExt->Controller, orig_lcr);
 
-        /* Temporarily disable 950 trigger levels due to either interrupts not firing or not being handled correctly */
-#if 0
-        pDevExt->SerialWriteUChar(pDevExt->Controller + LCR_OFFSET, 0x00); /* Ensure last LCR value is not 0xbf */
-        pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
-        pDevExt->ACR = 0x20;
-        pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR); /* Enable 950 trigger to ACR through ICR */
-#endif
-        pDevExt->ACR = 0x00;
+            /* Temporarily disable 950 trigger levels due to either interrupts not firing or not being handled correctly */
+    #if 0
+            pDevExt->SerialWriteUChar(pDevExt->Controller + SPR_OFFSET, ACR_OFFSET); /* To allow access to ACR */
+            pDevExt->ACR = 0x20;
+            pDevExt->SerialWriteUChar(pDevExt->Controller + ICR_OFFSET, pDevExt->ACR); /* Enable 950 trigger to ACR through ICR */
+    #endif
+            pDevExt->ACR = 0x00;
+        }
         break;
 
     default:

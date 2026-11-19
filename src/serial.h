@@ -1873,7 +1873,6 @@ enum FASTCOM_CARD_TYPE { CARD_TYPE_PCI, CARD_TYPE_PCIe, CARD_TYPE_FSCC, CARD_TYP
 
 /* Normal registers */
 #define FCR_OFFSET 0x2
-#define LCR_OFFSET 0x3
 #define LSR_OFFSET 0x5
 #define SPR_OFFSET 0x7
 
