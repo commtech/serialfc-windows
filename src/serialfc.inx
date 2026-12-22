@@ -26,6 +26,7 @@ Class=Ports
 ClassGuid={4D36E978-E325-11CE-BFC1-08002BE10318}
 Provider=%ManufacturerName%
 CatalogFile=fastcom.cat
+PnpLockdown=1
 
 
 ; ================= Device Install section =====================
