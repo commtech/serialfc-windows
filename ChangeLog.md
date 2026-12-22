@@ -1,5 +1,8 @@
 # ChangeLog
 
+## [3.0.0.2](https://github.com/commtech/serialfc-windows/releases/tag/v3.0.0.2) (12/22/2026)
+- Fixed a longstanding issue in the ISR that sometimes caused larger-than-fifo transmits to fail.
+
 ## [3.0.0.1](https://github.com/commtech/serialfc-windows/releases/tag/v3.0.0.1) (11/07/2024)
 - Fixed an issue with isochronous modes 7 and 8 and the DTR pin.
 
